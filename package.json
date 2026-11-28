@@ -1,0 +1,36 @@
+{
+  "name": "invoice-intelligence-ai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Enterprise accounts-payable automation platform.",
+  "workspaces": [
+    "apps/web",
+    "apps/api",
+    "packages/shared"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev --workspace=@invoice-intelligence/web",
+    "dev:api": "npm run start:dev --workspace=@invoice-intelligence/api",
+    "build:web": "npm run build --workspace=@invoice-intelligence/web",
+    "build:api": "npm run build --workspace=@invoice-intelligence/shared && npm run build --workspace=@invoice-intelligence/api",
+    "lint:web": "npm run lint --workspace=@invoice-intelligence/web",
+    "lint:api": "npm run lint --workspace=@invoice-intelligence/api"
+  },
+  "engines": {
+    "node": ">=20.9.0",
+    "npm": ">=10.0.0"
+  },
+  "devDependencies": {
+    "@next/env": "16.4.6",
+    "@rolldown/pluginutils": "1.0.0",
+    "@vitest/expect": "4.1.12",
+    "@vitest/mocker": "4.1.12",
+    "@vitest/pretty-format": "4.1.12",
+    "@vitest/runner": "4.1.12",
+    "@vitest/snapshot": "4.1.12",
+    "@vitest/spy": "4.1.12",
+    "@vitest/utils": "4.1.12",
+    "balanced-match": "4.0.2",
+    "fdir": "6.5.0"
+  }
+}

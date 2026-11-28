@@ -1,0 +1,27 @@
+# Dependencies and package-manager artifacts
+node_modules/
+
+# Build output
+.next/
+dist/
+coverage/
+
+# Environment files and local secrets
+.env
+.env.*
+!.env.example
+
+# Logs and diagnostics
+*.log
+npm-debug.log*
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+.venv/
+
+# Operating-system and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
