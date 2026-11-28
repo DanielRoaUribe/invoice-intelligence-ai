@@ -40,7 +40,7 @@ class NonEmptyStringPipe implements PipeTransform<unknown, string> {
 }
 
 @ApiTags('Reconciliations')
-@ApiBearerAuth()
+@ApiBearerAuth('access-token')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Controller()
 export class ReconciliationController {
@@ -112,7 +112,7 @@ export class ReconciliationController {
 
   @Patch('discrepancies/:id/status')
   @Roles('ADMIN', 'AP_ANALYST')
-  @ApiBearerAuth()
+  @ApiBearerAuth('access-token')
   @ApiOperation({ summary: 'Record an analyst decision on a discrepancy' })
   @ApiOkResponse({ description: 'Updated discrepancy with financial context.' })
   @ApiNotFoundResponse({ description: 'Discrepancy was not found.' })

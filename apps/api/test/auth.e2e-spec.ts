@@ -13,6 +13,7 @@ import { ReconciliationController } from '../src/reconciliation/reconciliation.c
 import { ReconciliationService } from '../src/reconciliation/reconciliation.service.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { ApiExceptionFilter } from '../src/common/api-exception.filter.js';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 describe('Authentication and authorization (e2e)', () => {
   let app: INestApplication<App>;
@@ -168,6 +169,37 @@ describe('Authentication and authorization (e2e)', () => {
       'ACKNOWLEDGED',
       'analyst-1',
     );
+  });
+
+  it('documents every protected operation with the access-token scheme', () => {
+    const document = SwaggerModule.createDocument(
+      app,
+      new DocumentBuilder()
+        .addBearerAuth(
+          { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
+          'access-token',
+        )
+        .build(),
+    );
+    const protectedOperations = [
+      ['/api/auth/users', 'get'],
+      ['/api/auth/users', 'post'],
+      ['/api/auth/users/{id}', 'patch'],
+      ['/api/reconciliations/{invoiceId}/run', 'post'],
+      ['/api/reconciliations', 'get'],
+      ['/api/reconciliations/invoice/{invoiceId}', 'get'],
+      ['/api/reconciliations/{id}', 'get'],
+      ['/api/discrepancies', 'get'],
+      ['/api/discrepancies/{id}', 'get'],
+      ['/api/discrepancies/{id}/status', 'patch'],
+    ] as const;
+
+    for (const [path, method] of protectedOperations) {
+      expect(document.paths[path]?.[method]?.security).toContainEqual({
+        'access-token': [],
+      });
+    }
+    expect(document.paths['/api/auth/login']?.post?.security).toBeUndefined();
   });
 
   afterEach(async () => {
