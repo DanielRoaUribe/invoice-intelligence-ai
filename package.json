@@ -13,6 +13,12 @@
     "dev:api": "npm run start:dev --workspace=@invoice-intelligence/api",
     "build:web": "npm run build --workspace=@invoice-intelligence/web",
     "build:api": "npm run build --workspace=@invoice-intelligence/shared && npm run build --workspace=@invoice-intelligence/api",
+    "test:api": "npm run test --workspace=@invoice-intelligence/api",
+    "db:generate": "npm run prisma:generate --workspace=@invoice-intelligence/api",
+    "db:migrate": "npm run prisma:migrate --workspace=@invoice-intelligence/api --",
+    "db:deploy": "npm run prisma:deploy --workspace=@invoice-intelligence/api",
+    "db:status": "npm run prisma:status --workspace=@invoice-intelligence/api",
+    "db:seed": "npm run prisma:seed --workspace=@invoice-intelligence/api",
     "lint:web": "npm run lint --workspace=@invoice-intelligence/web",
     "lint:api": "npm run lint --workspace=@invoice-intelligence/api"
   },

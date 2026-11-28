@@ -1,0 +1,345 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum InvoiceStatus {
+  RECEIVED
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  PAID
+}
+
+enum PurchaseOrderStatus {
+  DRAFT
+  OPEN
+  PARTIALLY_RECEIVED
+  CLOSED
+  CANCELLED
+}
+
+enum GoodsReceiptStatus {
+  DRAFT
+  RECEIVED
+  REJECTED
+}
+
+enum ReconciliationStatus {
+  PENDING
+  MATCHED
+  DISCREPANCY
+  REVIEW_REQUIRED
+}
+
+enum DiscrepancyType {
+  PRICE_MISMATCH
+  QUANTITY_MISMATCH
+  DUPLICATE_INVOICE
+  TAX_MISMATCH
+  MISSING_PURCHASE_ORDER
+  MISSING_GOODS_RECEIPT
+  OTHER
+}
+
+enum DiscrepancySeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum DiscrepancyStatus {
+  OPEN
+  ACKNOWLEDGED
+  RESOLVED
+  FALSE_POSITIVE
+}
+
+enum EtlRunStatus {
+  RUNNING
+  SUCCEEDED
+  PARTIALLY_SUCCEEDED
+  FAILED
+}
+
+enum AgentRunStatus {
+  RUNNING
+  SUCCEEDED
+  FAILED
+}
+
+enum UserRole {
+  ADMIN
+  AP_ANALYST
+  VIEWER
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique @db.VarChar(320)
+  passwordHash String   @db.VarChar(255)
+  role         UserRole @default(VIEWER)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(6)
+
+  @@index([role, isActive])
+}
+
+model Vendor {
+  id             String          @id @default(cuid())
+  name           String          @db.VarChar(255)
+  taxIdentifier  String?         @unique @db.VarChar(32)
+  email          String?         @db.VarChar(320)
+  phone          String?         @db.VarChar(32)
+  address        String?         @db.VarChar(500)
+  city           String?         @db.VarChar(120)
+  countryCode    String          @default("CO") @db.Char(2)
+  sourceSystem   String          @default("MANUAL") @db.VarChar(100)
+  externalId     String?         @db.VarChar(255)
+  createdAt      DateTime        @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime        @updatedAt @db.Timestamptz(6)
+  invoices       Invoice[]
+  purchaseOrders PurchaseOrder[]
+  goodsReceipts  GoodsReceipt[]
+
+  @@unique([sourceSystem, externalId], map: "vendor_source_external_id_key")
+  @@index([name])
+  @@index([countryCode, city])
+}
+
+model Invoice {
+  id              String           @id @default(cuid())
+  vendorId        String
+  purchaseOrderId String?
+  invoiceNumber   String           @db.VarChar(100)
+  invoiceDate     DateTime         @db.Date
+  dueDate         DateTime?        @db.Date
+  status          InvoiceStatus    @default(RECEIVED)
+  currencyCode    String           @default("COP") @db.Char(3)
+  subtotal        Decimal          @db.Decimal(19, 4)
+  taxAmount       Decimal          @default(0) @db.Decimal(19, 4)
+  totalAmount     Decimal          @db.Decimal(19, 4)
+  notes           String?          @db.Text
+  sourceSystem    String           @default("MANUAL") @db.VarChar(100)
+  externalId      String?          @db.VarChar(255)
+  createdAt       DateTime         @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime         @updatedAt @db.Timestamptz(6)
+  vendor          Vendor           @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+  purchaseOrder   PurchaseOrder?   @relation(fields: [purchaseOrderId], references: [id], onDelete: Restrict)
+  items           InvoiceItem[]
+  reconciliations Reconciliation[]
+
+  @@unique([vendorId, invoiceNumber], map: "invoice_vendor_number_key")
+  @@unique([sourceSystem, externalId], map: "invoice_source_external_id_key")
+  @@index([vendorId, invoiceDate])
+  @@index([status, invoiceDate])
+  @@index([purchaseOrderId])
+}
+
+model InvoiceItem {
+  id                  String             @id @default(cuid())
+  invoiceId           String
+  purchaseOrderItemId String?
+  lineNumber          Int
+  description         String             @db.VarChar(500)
+  quantity            Decimal            @db.Decimal(18, 4)
+  unitOfMeasure       String             @default("EA") @db.VarChar(20)
+  unitPrice           Decimal            @db.Decimal(19, 4)
+  taxAmount           Decimal            @default(0) @db.Decimal(19, 4)
+  lineTotal           Decimal            @db.Decimal(19, 4)
+  createdAt           DateTime           @default(now()) @db.Timestamptz(6)
+  updatedAt           DateTime           @updatedAt @db.Timestamptz(6)
+  invoice             Invoice            @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  purchaseOrderItem   PurchaseOrderItem? @relation(fields: [purchaseOrderItemId], references: [id], onDelete: Restrict)
+
+  @@unique([invoiceId, lineNumber], map: "invoice_item_line_key")
+  @@index([purchaseOrderItemId])
+}
+
+model PurchaseOrder {
+  id              String              @id @default(cuid())
+  vendorId        String
+  orderNumber     String              @db.VarChar(100)
+  orderedAt       DateTime            @default(now()) @db.Timestamptz(6)
+  expectedAt      DateTime?           @db.Date
+  status          PurchaseOrderStatus @default(OPEN)
+  currencyCode    String              @default("COP") @db.Char(3)
+  sourceSystem    String              @default("MANUAL") @db.VarChar(100)
+  externalId      String?             @db.VarChar(255)
+  createdAt       DateTime            @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime            @updatedAt @db.Timestamptz(6)
+  vendor          Vendor              @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+  items           PurchaseOrderItem[]
+  invoices        Invoice[]
+  goodsReceipts   GoodsReceipt[]
+  reconciliations Reconciliation[]
+
+  @@unique([vendorId, orderNumber], map: "purchase_order_vendor_number_key")
+  @@unique([sourceSystem, externalId], map: "purchase_order_source_external_id_key")
+  @@index([vendorId, orderedAt])
+  @@index([status, expectedAt])
+}
+
+model PurchaseOrderItem {
+  id                String             @id @default(cuid())
+  purchaseOrderId   String
+  lineNumber        Int
+  description       String             @db.VarChar(500)
+  quantity          Decimal            @db.Decimal(18, 4)
+  unitOfMeasure     String             @default("EA") @db.VarChar(20)
+  unitPrice         Decimal            @db.Decimal(19, 4)
+  createdAt         DateTime           @default(now()) @db.Timestamptz(6)
+  updatedAt         DateTime           @updatedAt @db.Timestamptz(6)
+  purchaseOrder     PurchaseOrder      @relation(fields: [purchaseOrderId], references: [id], onDelete: Restrict)
+  invoiceItems      InvoiceItem[]
+  goodsReceiptItems GoodsReceiptItem[]
+
+  @@unique([purchaseOrderId, lineNumber], map: "purchase_order_item_line_key")
+}
+
+model GoodsReceipt {
+  id              String             @id @default(cuid())
+  vendorId        String
+  purchaseOrderId String
+  receiptNumber   String             @db.VarChar(100)
+  receivedAt      DateTime           @default(now()) @db.Timestamptz(6)
+  status          GoodsReceiptStatus @default(RECEIVED)
+  sourceSystem    String             @default("MANUAL") @db.VarChar(100)
+  externalId      String?            @db.VarChar(255)
+  createdAt       DateTime           @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime           @updatedAt @db.Timestamptz(6)
+  vendor          Vendor             @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+  purchaseOrder   PurchaseOrder      @relation(fields: [purchaseOrderId], references: [id], onDelete: Restrict)
+  items           GoodsReceiptItem[]
+  reconciliations Reconciliation[]
+
+  @@unique([purchaseOrderId, receiptNumber], map: "goods_receipt_order_number_key")
+  @@unique([sourceSystem, externalId], map: "goods_receipt_source_external_id_key")
+  @@index([vendorId, receivedAt])
+  @@index([status, receivedAt])
+}
+
+model GoodsReceiptItem {
+  id                  String            @id @default(cuid())
+  goodsReceiptId      String
+  purchaseOrderItemId String
+  lineNumber          Int
+  description         String            @db.VarChar(500)
+  quantityReceived    Decimal           @db.Decimal(18, 4)
+  unitOfMeasure       String            @default("EA") @db.VarChar(20)
+  createdAt           DateTime          @default(now()) @db.Timestamptz(6)
+  updatedAt           DateTime          @updatedAt @db.Timestamptz(6)
+  goodsReceipt        GoodsReceipt      @relation(fields: [goodsReceiptId], references: [id], onDelete: Restrict)
+  purchaseOrderItem   PurchaseOrderItem @relation(fields: [purchaseOrderItemId], references: [id], onDelete: Restrict)
+
+  @@unique([goodsReceiptId, lineNumber], map: "goods_receipt_item_line_key")
+  @@index([purchaseOrderItemId])
+}
+
+model Reconciliation {
+  id              String               @id @default(cuid())
+  invoiceId       String
+  purchaseOrderId String?
+  goodsReceiptId  String?
+  status          ReconciliationStatus @default(PENDING)
+  sourceSystem    String               @default("INTERNAL") @db.VarChar(100)
+  externalId      String?              @db.VarChar(255)
+  summary         String?              @db.Text
+  details         Json?
+  reconciledAt    DateTime?            @db.Timestamptz(6)
+  createdAt       DateTime             @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime             @updatedAt @db.Timestamptz(6)
+  invoice         Invoice              @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  purchaseOrder   PurchaseOrder?       @relation(fields: [purchaseOrderId], references: [id], onDelete: Restrict)
+  goodsReceipt    GoodsReceipt?        @relation(fields: [goodsReceiptId], references: [id], onDelete: Restrict)
+  discrepancies   Discrepancy[]
+
+  @@unique([sourceSystem, externalId], map: "reconciliation_source_external_id_key")
+  @@index([invoiceId, createdAt])
+  @@index([status, createdAt])
+  @@index([purchaseOrderId])
+  @@index([goodsReceiptId])
+}
+
+model Discrepancy {
+  id               String              @id @default(cuid())
+  reconciliationId String?
+  type             DiscrepancyType
+  severity         DiscrepancySeverity @default(MEDIUM)
+  status           DiscrepancyStatus   @default(OPEN)
+  description      String              @db.Text
+  amountDifference Decimal?            @db.Decimal(19, 4)
+  currencyCode     String?             @db.Char(3)
+  sourceSystem     String              @default("INTERNAL") @db.VarChar(100)
+  externalId       String?             @db.VarChar(255)
+  details          Json?
+  resolvedAt       DateTime?           @db.Timestamptz(6)
+  createdAt        DateTime            @default(now()) @db.Timestamptz(6)
+  updatedAt        DateTime            @updatedAt @db.Timestamptz(6)
+  reconciliation   Reconciliation?     @relation(fields: [reconciliationId], references: [id], onDelete: Restrict)
+
+  @@unique([sourceSystem, externalId], map: "discrepancy_source_external_id_key")
+  @@index([reconciliationId, type])
+  @@index([status, severity, createdAt])
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  actorId     String?  @db.VarChar(255)
+  action      String   @db.VarChar(120)
+  entityType  String   @db.VarChar(120)
+  entityId    String   @db.VarChar(255)
+  requestId   String?  @db.VarChar(255)
+  beforeState Json?
+  afterState  Json?
+  metadata    Json?
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([entityType, entityId, createdAt])
+  @@index([actorId, createdAt])
+  @@index([requestId])
+}
+
+model EtlRun {
+  id              String       @id @default(cuid())
+  sourceSystem    String       @db.VarChar(100)
+  status          EtlRunStatus @default(RUNNING)
+  startedAt       DateTime     @default(now()) @db.Timestamptz(6)
+  finishedAt      DateTime?    @db.Timestamptz(6)
+  recordsRead     Int          @default(0)
+  recordsWritten  Int          @default(0)
+  recordsRejected Int          @default(0)
+  errorMessage    String?      @db.Text
+  metadata        Json?
+  createdAt       DateTime     @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime     @updatedAt @db.Timestamptz(6)
+
+  @@index([sourceSystem, startedAt])
+  @@index([status, startedAt])
+}
+
+model AgentRun {
+  id            String         @id @default(cuid())
+  taskType      String         @db.VarChar(120)
+  status        AgentRunStatus @default(RUNNING)
+  provider      String         @db.VarChar(80)
+  model         String?        @db.VarChar(120)
+  inputContext  Json?
+  output        Json?
+  tokensUsed    Int?
+  failureReason String?        @db.Text
+  startedAt     DateTime       @default(now()) @db.Timestamptz(6)
+  finishedAt    DateTime?      @db.Timestamptz(6)
+  createdAt     DateTime       @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime       @updatedAt @db.Timestamptz(6)
+
+  @@index([taskType, startedAt])
+  @@index([status, startedAt])
+  @@index([provider, model])
+}

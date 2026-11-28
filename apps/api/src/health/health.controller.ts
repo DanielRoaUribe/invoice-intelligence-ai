@@ -11,18 +11,24 @@ export class HealthController {
   @Get()
   @ApiOperation({ summary: 'Get API service health' })
   @ApiOkResponse({
-    description: 'The service is available.',
+    description: 'Reports API and database availability without exposing connection details.',
     schema: {
       type: 'object',
-      required: ['status', 'service', 'timestamp'],
+      required: ['status', 'api', 'database', 'service', 'timestamp'],
       properties: {
-        status: { type: 'string', example: 'ok' },
+        status: { type: 'string', enum: ['ok', 'degraded'], example: 'ok' },
+        api: { type: 'string', enum: ['operational'], example: 'operational' },
+        database: {
+          type: 'string',
+          enum: ['operational', 'unavailable'],
+          example: 'operational',
+        },
         service: { type: 'string', example: 'invoice-intelligence-api' },
         timestamp: { type: 'string', format: 'date-time' },
       },
     },
   })
-  getHealth(): HealthResponse {
+  getHealth(): Promise<HealthResponse> {
     return this.healthService.getStatus();
   }
 }

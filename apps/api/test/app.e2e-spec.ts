@@ -18,13 +18,19 @@ describe('Health endpoint (e2e)', () => {
   });
 
   it('GET /api/health returns the service health contract', async () => {
-    const response = await request(app.getHttpServer()).get('/api/health').expect(200);
+    const response = await request(app.getHttpServer())
+      .get('/api/health')
+      .expect(200);
 
     expect(response.body).toMatchObject({
-      status: 'ok',
+      api: 'operational',
       service: 'invoice-intelligence-api',
     });
-    expect(new Date(response.body.timestamp).toISOString()).toBe(response.body.timestamp);
+    expect(['ok', 'degraded']).toContain(response.body.status);
+    expect(['operational', 'unavailable']).toContain(response.body.database);
+    expect(new Date(response.body.timestamp).toISOString()).toBe(
+      response.body.timestamp,
+    );
   });
 
   afterEach(async () => {

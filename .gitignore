@@ -5,6 +5,7 @@ node_modules/
 .next/
 dist/
 coverage/
+apps/api/src/generated/prisma/
 
 # Environment files and local secrets
 .env
