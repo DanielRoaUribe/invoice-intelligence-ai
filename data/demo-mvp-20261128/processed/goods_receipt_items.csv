@@ -1,0 +1,2 @@
+goodsReceiptSourceSystem,goodsReceiptExternalId,purchaseOrderSourceSystem,purchaseOrderExternalId,purchaseOrderNumber,purchaseOrderLineNumber,lineNumber,description,quantityReceived,unitOfMeasure
+MVP_DEMO_20261128,GR-001,MVP_DEMO_20261128,PO-001,OC-DEMO-001,1,1,Papel carta,2.0000,EA

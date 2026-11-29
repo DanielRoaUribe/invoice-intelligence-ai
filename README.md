@@ -16,7 +16,7 @@ docs              Technical and operational documentation
 
 ## Prerequisites
 
-- Node.js 20.9 or later
+- Node.js 22.12.x or 24.x and later (Prisma 7.10.1 runtime support)
 - npm 10 or later
 - PostgreSQL (for API database operations)
 
@@ -41,9 +41,9 @@ On Windows systems where PowerShell blocks `npm.ps1`, use `npm.cmd` in place of 
 
 ## Database
 
-The NestJS API uses Prisma ORM 7.10.1 with PostgreSQL. Generate the client,
-apply checked-in migrations (including on Supabase), and load the repeatable
-fictional COP seed data:
+The NestJS API uses Prisma ORM 7.10.1 with PostgreSQL. Generate the client and
+apply checked-in migrations only after confirming `DATABASE_URL` points to the
+intended development database:
 
 ```bash
 npm run db:generate
@@ -57,6 +57,11 @@ orders, related line items and receipts, matched reconciliations, and sample
 price, quantity, and potential-duplicate discrepancy records. See
 [docs/data-model.md](docs/data-model.md) for entities, relationships, precision,
 and constraints.
+
+The ETL persistence migration adds `VALIDATED` and `IMPORTING` run states and a
+nullable unique `EtlRun.runId`. It is additive and has not been applied to
+Supabase or another project-configured database; review and approve the target
+before deploying it.
 
 For local schema development, create a new migration with
 `npm run db:migrate -- --name <migration_name>`. Check pending migrations with
@@ -76,6 +81,17 @@ starting the API. Reconciliation and discrepancy reads require authentication.
 Only `ADMIN` and `AP_ANALYST` can run reconciliations or record discrepancy
 review decisions; only `ADMIN` can manage users.
 
+## ETL imports
+
+`POST /api/etl/imports` accepts the ten version 1.1 normalized artifacts and
+persists vendors, purchase orders, invoices, receipts, and their lines in one
+Prisma transaction. The operation is available to `ADMIN` and `AP_ANALYST`
+only. Repeated imports are idempotent; differing existing business data causes
+a conflict and never silently overwrites it. No reconciliation is run
+automatically. See [docs/data-contracts.md](docs/data-contracts.md) and the
+[ETL API module guide](apps/api/src/etl/README.md) for states, error handling,
+and isolated PostgreSQL integration tests.
+
 ## Reconciliation
 
 Run deterministic three-way matching for an invoice with
@@ -87,6 +103,15 @@ not approve or pay invoices. See
 rules, status mapping, API details, and limitations.
 Analysts can record `ACKNOWLEDGED`, `RESOLVED`, or `FALSE_POSITIVE` decisions
 with `PATCH /api/discrepancies/:id/status`; those actions are audit logged.
+
+## Invoice document intake
+
+The authenticated document workflow accepts PDF and UBL XML files for
+extraction and human review. See
+[docs/document-intake.md](docs/document-intake.md) for the upload, review,
+confirmation, storage, and local testing procedure. Configure
+`INVOICE_UPLOAD_DIR` for persistent storage; production deployments must point
+it to a durable mounted volume.
 
 ## Development
 

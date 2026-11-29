@@ -27,6 +27,7 @@ import { Roles } from '../auth/roles.decorator.js';
 import { RolesGuard } from '../auth/roles.guard.js';
 import { ReviewDiscrepancyDto } from './dto/review-discrepancy.dto.js';
 import type { RequestWithAuthUser } from '../auth/auth.types.js';
+import { requestIdOf } from '../common/request-context.js';
 
 class NonEmptyStringPipe implements PipeTransform<unknown, string> {
   transform(value: unknown): string {
@@ -56,8 +57,14 @@ export class ReconciliationController {
   })
   @ApiNotFoundResponse({ description: 'Invoice was not found.' })
   @Roles('ADMIN', 'AP_ANALYST')
-  run(@Param('invoiceId', NonEmptyStringPipe) invoiceId: string) {
-    return this.reconciliationService.run(invoiceId);
+  run(
+    @Param('invoiceId', NonEmptyStringPipe) invoiceId: string,
+    @Req() request: RequestWithAuthUser,
+  ) {
+    return this.reconciliationService.run(invoiceId, {
+      actorId: request.user!.id,
+      requestId: requestIdOf(request),
+    });
   }
 
   @Get('reconciliations')
@@ -66,6 +73,14 @@ export class ReconciliationController {
   @Roles('ADMIN', 'AP_ANALYST', 'VIEWER')
   list(@Query() query: PaginationQueryDto) {
     return this.reconciliationService.list(query);
+  }
+
+  @Get('reconciliations/invoices')
+  @ApiOperation({ summary: 'List invoices available for reconciliation' })
+  @ApiOkResponse({ description: 'Paginated invoice choices for matching.' })
+  @Roles('ADMIN', 'AP_ANALYST', 'VIEWER')
+  listInvoices(@Query() query: PaginationQueryDto) {
+    return this.reconciliationService.listInvoices(query);
   }
 
   @Get('reconciliations/invoice/:invoiceId')
@@ -88,6 +103,20 @@ export class ReconciliationController {
   @Roles('ADMIN', 'AP_ANALYST', 'VIEWER')
   getById(@Param('id', NonEmptyStringPipe) id: string) {
     return this.reconciliationService.getById(id);
+  }
+
+  @Get('reconciliations/:id/evidence')
+  @ApiOperation({
+    summary: 'Get the per-line evidence of a reconciliation',
+    description:
+      'For every invoice line: how it was identified, quantities (ordered, received, rejected, previously and cumulatively invoiced), prices, tax, amounts and the goods receipts considered.',
+  })
+  @ApiParam({ name: 'id', description: 'Reconciliation ID' })
+  @ApiOkResponse({ description: 'Line evidence, receipts, policy and findings.' })
+  @ApiNotFoundResponse({ description: 'Reconciliation was not found.' })
+  @Roles('ADMIN', 'AP_ANALYST', 'VIEWER')
+  getEvidence(@Param('id', NonEmptyStringPipe) id: string) {
+    return this.reconciliationService.getEvidence(id);
   }
 
   @Get('discrepancies')

@@ -4,17 +4,48 @@ node_modules/
 # Build output
 .next/
 dist/
+build/
 coverage/
 apps/api/src/generated/prisma/
+apps/api/var/
+*.tsbuildinfo
 
 # Environment files and local secrets
 .env
 .env.*
 !.env.example
+.envrc
+.secrets/
+secrets/
+credentials/
+*.secret
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
 
 # Logs and diagnostics
 *.log
 npm-debug.log*
+
+# Temporary files and caches
+*.tmp
+*.temp
+*.swp
+*.bak
+*.orig
+*~
+.cache/
+.turbo/
+.vercel/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
 # Python artifacts
 __pycache__/

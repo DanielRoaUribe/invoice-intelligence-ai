@@ -1,0 +1,2 @@
+﻿sourceSystem,externalId,vendorExternalId,vendorName,purchaseOrderExternalId,purchaseOrderNumber,receiptNumber,receivedAt,lineNumber,purchaseOrderLineNumber,description,quantityReceived,purchaseOrderSourceSystem,status,countryCode
+MVP_DEMO_20261128,GR-001,VEND-DEMO-001,Comercial Demo SAS,PO-001,OC-DEMO-001,REC-DEMO-001,2026-11-27,1,1,Papel carta,2,MVP_DEMO_20261128,RECEIVED,CO

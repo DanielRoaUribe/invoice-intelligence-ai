@@ -14,6 +14,8 @@
     "build:web": "npm run build --workspace=@invoice-intelligence/web",
     "build:api": "npm run build --workspace=@invoice-intelligence/shared && npm run build --workspace=@invoice-intelligence/api",
     "test:api": "npm run test --workspace=@invoice-intelligence/api",
+    "etl:run": "python -m etl --input data/raw --output data/processed",
+    "etl:test": "python -m unittest discover -s etl/tests -v",
     "db:generate": "npm run prisma:generate --workspace=@invoice-intelligence/api",
     "db:migrate": "npm run prisma:migrate --workspace=@invoice-intelligence/api --",
     "db:deploy": "npm run prisma:deploy --workspace=@invoice-intelligence/api",
@@ -23,7 +25,7 @@
     "lint:api": "npm run lint --workspace=@invoice-intelligence/api"
   },
   "engines": {
-    "node": ">=20.9.0",
+    "node": "^22.12.0 || >=24.0.0",
     "npm": ">=10.0.0"
   },
   "devDependencies": {

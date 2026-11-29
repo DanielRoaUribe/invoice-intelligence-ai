@@ -1,0 +1,3 @@
+sourceSystem,externalId,vendorSourceSystem,vendorExternalId,purchaseOrderSourceSystem,purchaseOrderExternalId,purchaseOrderNumber,invoiceNumber,invoiceDate,dueDate,status,currencyCode,subtotal,taxAmount,totalAmount,notes
+MVP_DEMO_20261128,INV-MATCH-001,MVP_DEMO_20261128,VEND-DEMO-001,MVP_DEMO_20261128,PO-001,OC-DEMO-001,FACT-DEMO-001,2026-11-28,,RECEIVED,COP,20000.0000,0.0000,20000.0000,
+MVP_DEMO_20261128,INV-MISSING-PO-001,MVP_DEMO_20261128,VEND-DEMO-001,,,,FACT-DEMO-002,2026-11-27,,RECEIVED,COP,15000.0000,0.0000,15000.0000,

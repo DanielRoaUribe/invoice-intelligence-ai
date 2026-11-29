@@ -1,0 +1,3 @@
+﻿sourceSystem,externalId,vendorExternalId,vendorName,invoiceNumber,invoiceDate,lineNumber,description,quantity,unitPrice,lineTotal,subtotal,totalAmount,purchaseOrderSourceSystem,purchaseOrderExternalId,purchaseOrderNumber,purchaseOrderLineNumber,status,currencyCode,taxAmount,lineTaxAmount,countryCode
+MVP_DEMO_20261128,INV-MATCH-001,VEND-DEMO-001,Comercial Demo SAS,FACT-DEMO-001,2026-11-28,1,Papel carta,2,10000.0000,20000.0000,20000.0000,20000.0000,MVP_DEMO_20261128,PO-001,OC-DEMO-001,1,RECEIVED,COP,0.0000,0.0000,CO
+MVP_DEMO_20261128,INV-MISSING-PO-001,VEND-DEMO-001,Comercial Demo SAS,FACT-DEMO-002,2026-11-27,1,Servicio de soporte,1,15000.0000,15000.0000,15000.0000,15000.0000,,,,,RECEIVED,COP,0.0000,0.0000,CO

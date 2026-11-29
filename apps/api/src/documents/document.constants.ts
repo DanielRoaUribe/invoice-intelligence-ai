@@ -1,0 +1,2 @@
+export const MAX_DOCUMENT_BYTES = 10_000_000;
+export const MAX_FILES_PER_REQUEST = 10;
