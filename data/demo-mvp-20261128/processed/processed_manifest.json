@@ -1,0 +1,86 @@
+{
+  "contractVersion": "1.1",
+  "errorRows": 0,
+  "inputFingerprint": "a253af1184659aec7d27cd0d282413e571a43deaaa131de13d7e71ebc26cd4a6",
+  "inputs": [
+    {
+      "name": "goods_receipts_demo.csv",
+      "sha256": "12bac02fd1b92666954a281253ebff6f29e2eff86c8a71d91fc6faa6f45be55f",
+      "sizeBytes": 383
+    },
+    {
+      "name": "invoices_demo.csv",
+      "sha256": "1e5930de396d08f38d33bb983f1bab23aed4c5a8b8310ebd39ef0e3dde4f9361",
+      "sizeBytes": 721
+    },
+    {
+      "name": "purchase_orders_demo.csv",
+      "sha256": "daed3e526ce90eab98aa56567eddda8ce1c5818ff2fe0f6d378153eb0903add1",
+      "sizeBytes": 272
+    }
+  ],
+  "outputCounts": {
+    "goods_receipt_items": 1,
+    "goods_receipts": 1,
+    "invoice_items": 2,
+    "invoices": 2,
+    "purchase_order_items": 1,
+    "purchase_orders": 1,
+    "vendors": 1
+  },
+  "outputFiles": [
+    "vendors.csv",
+    "invoices.csv",
+    "invoice_items.csv",
+    "purchase_orders.csv",
+    "purchase_order_items.csv",
+    "goods_receipts.csv",
+    "goods_receipt_items.csv",
+    "validation_errors.csv",
+    "execution_report.json"
+  ],
+  "outputSha256": {
+    "execution_report.json": "28159271b609147ca0eefb7e809217d26a61c0bf5ba1da5feef4e89b208b0646",
+    "goods_receipt_items.csv": "d03a52bb2d96e1a1ca53e2569025f3246cce51881e7efe43fd3d79d9c2628a18",
+    "goods_receipts.csv": "f1e29f91ffad18e3ac0ffb2378c0d42dbd1dd081da8a2e489ed0ad4e0c1fa2c6",
+    "invoice_items.csv": "270739dfe37224521c924c549e60f49acbfece9f7731eff2f26547fe6a33da4a",
+    "invoices.csv": "12be039982fc5a22919ce543ceb3a731e4d5d01ea68f7c808a83398932accc5f",
+    "purchase_order_items.csv": "1b9f2d1ecbb773fc5511bb7fd85a4adc983f274733294c4b86292637c88a1400",
+    "purchase_orders.csv": "fe379d1f7d767bf8a397a3f3a350b56386564f964c13f0392339a9bb69daaeab",
+    "validation_errors.csv": "a78803156654c52d4f267b903b66b77eeece00937cb20529dc8104b9f37ebfcf",
+    "vendors.csv": "f0ef916f820388b726d1b26e1d9fb18268cbf5de4c08023a5fdbb9b2d7ec644d"
+  },
+  "runId": "etl-a253af1184659aec7d27cd0d",
+  "statistics": {
+    "byEntity": {
+      "goods_receipts": {
+        "accepted": 1,
+        "duplicates": 0,
+        "files": 1,
+        "recordsRead": 1,
+        "rejected": 0
+      },
+      "invoices": {
+        "accepted": 2,
+        "duplicates": 0,
+        "files": 1,
+        "recordsRead": 2,
+        "rejected": 0
+      },
+      "purchase_orders": {
+        "accepted": 1,
+        "duplicates": 0,
+        "files": 1,
+        "recordsRead": 1,
+        "rejected": 0
+      }
+    },
+    "overall": {
+      "accepted": 4,
+      "duplicates": 0,
+      "files": 3,
+      "recordsRead": 4,
+      "rejected": 0
+    }
+  }
+}

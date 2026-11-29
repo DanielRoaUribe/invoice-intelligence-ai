@@ -19,8 +19,10 @@ describe('Health endpoint (e2e)', () => {
 
   it('GET /api/health returns the service health contract', async () => {
     const response = await request(app.getHttpServer())
-      .get('/api/health')
-      .expect(200);
+      .get('/api/health');
+
+    // 200 only when the database answers; 503 when the API is degraded.
+    expect(response.status).toBe(response.body.status === 'ok' ? 200 : 503);
 
     expect(response.body).toMatchObject({
       api: 'operational',

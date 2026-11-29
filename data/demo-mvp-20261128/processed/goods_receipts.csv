@@ -1,0 +1,2 @@
+sourceSystem,externalId,vendorSourceSystem,vendorExternalId,purchaseOrderSourceSystem,purchaseOrderExternalId,purchaseOrderNumber,receiptNumber,receivedAt,status
+MVP_DEMO_20261128,GR-001,MVP_DEMO_20261128,VEND-DEMO-001,MVP_DEMO_20261128,PO-001,OC-DEMO-001,REC-DEMO-001,2026-11-27T00:00:00Z,RECEIVED

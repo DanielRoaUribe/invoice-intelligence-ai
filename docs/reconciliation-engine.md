@@ -10,9 +10,30 @@ Matching is advisory only: it never approves or pays an invoice.
 
 - The invoice's stored purchase-order relation is authoritative. The engine
   verifies vendor and currency identity before comparing amounts.
-- Invoice lines use their `purchaseOrderItemId` when available. Otherwise, a
-  normalized description is accepted only when it matches exactly one
-  purchase-order line. An unmatched or ambiguous line is sent for review.
+- Invoice lines are identified in this order: an explicit
+  `purchaseOrderItemId`; the `productCode` when it matches exactly one
+  purchase-order line; a normalized description that matches exactly one line.
+  Anything else is `UNIDENTIFIED` and sent for review; the engine never picks
+  between several candidates. The method used is part of the line evidence.
+- Quantities are cumulative per order line: invoices of the same order that
+  come earlier in a deterministic order (invoice date, creation time, id)
+  consume quantity first, so two invoices that are fine alone cannot jointly
+  exceed what was ordered or received. Rejected quantities are reported in the
+  evidence and never count as received. Invoices from another vendor or
+  currency, and rejected invoices, do not consume the order.
+- Tax: when the purchase-order line states a `taxRate`, the invoice line tax
+  is compared with `round(net x rate / 100)`. While an invoice has
+  `taxResolutionStatus = NEEDS_REVIEW` (the tax could not be split per line
+  with confidence) the line-based tax and total checks are held and a
+  `TAX_RESOLUTION_PENDING` finding is raised instead.
+- The result has a `matchStatus` next to the existing `outcome`: `DISCREPANCY`
+  (mismatch or duplicate), `NEEDS_REVIEW` (pending review),
+  `PARTIALLY_MATCHED` (matched, order only partly received) and `MATCHED`, in
+  that order of precedence. `outcome` and the stored `status` are unchanged.
+- Tolerances come from the active `TolerancePolicy` (vendor and currency, then
+  vendor, then currency, then global). The seeded `DEFAULT v1` policy is zero
+  everywhere, so any difference is a finding unless an approved policy says
+  otherwise.
 - Unit-price comparisons multiply each invoice quantity by the order and
   invoice unit prices. Absolute and percentage differences are included in
   price findings.
@@ -68,8 +89,13 @@ All endpoints are under the `/api` prefix and documented in Swagger at
 | `GET /api/reconciliations?page=1&pageSize=20`                    | Paginated reconciliation history.                                                   |
 | `GET /api/reconciliations/:id`                                   | Reconciliation with invoice, purchase order, receipt, and discrepancies.            |
 | `GET /api/reconciliations/invoice/:invoiceId?page=1&pageSize=20` | Paginated reconciliation history for one invoice.                                   |
+| `GET /api/reconciliations/:id/evidence`                          | Per-line evidence: identification, quantities, prices, tax, amounts and receipts.   |
 | `GET /api/discrepancies?page=1&pageSize=20`                      | Paginated discrepancy list.                                                         |
 | `GET /api/discrepancies/:id`                                     | Discrepancy and related reconciliation context.                                     |
+
+A discrepancy the engine had closed is reopened when the problem appears
+again. A `FALSE_POSITIVE`, or a discrepancy an analyst resolved, is never
+reopened by the engine. See `docs/procurement-backend.md`.
 
 Pagination is one-based; `pageSize` is restricted to 1-100. Unknown query
 parameters and invalid pagination values are rejected. Missing reconciliation
@@ -77,10 +103,12 @@ or discrepancy IDs return `404`.
 
 ## Limitations
 
-- There are no product/SKU identifiers in the current schema; description-based
-  matching is intentionally strict and ambiguous descriptions require review.
-- No configurable price or quantity tolerance has been defined. Any non-zero
-  price difference is reported.
+- `productCode` is a plain text identifier, not a product catalogue; vendors'
+  own codes are not translated.
+- Tolerances are configurable per policy, but no endpoint manages policies
+  yet and the seeded policy is zero. Any non-zero difference is reported.
+- Credit notes and voided invoices are not modelled; only `REJECTED` invoices
+  are excluded from the cumulative quantities.
 - Invoice quantities below received quantities are not automatically accepted
   or rejected; they are marked for review.
 - The engine does not implement approval, payment, authentication, currency

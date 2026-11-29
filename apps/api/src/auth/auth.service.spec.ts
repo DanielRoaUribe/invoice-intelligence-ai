@@ -40,6 +40,21 @@ describe('AuthService', () => {
     return { service: moduleRef.get(AuthService), moduleRef };
   }
 
+  it('refuses further attempts for an email after repeated failures', async () => {
+    prismaMock.user.findUnique.mockResolvedValue(user);
+    passwordHasherMock.verify.mockResolvedValue(false);
+    const { service } = await createService();
+    const attempt = () =>
+      service.login({ email: user.email, password: 'wrong-password-value' });
+
+    for (let i = 0; i < 5; i += 1) {
+      await expect(attempt()).rejects.toBeInstanceOf(UnauthorizedException);
+    }
+    await expect(attempt()).rejects.toMatchObject({ status: 429 });
+    // Blocked attempts must not reach the password check.
+    expect(passwordHasherMock.verify).toHaveBeenCalledTimes(5);
+  });
+
   it('normalizes email and issues a token after valid credentials', async () => {
     prismaMock.user.findUnique.mockResolvedValue(user);
     passwordHasherMock.verify.mockResolvedValue(true);

@@ -1,5 +1,7 @@
 import {
   ConflictException,
+  HttpException,
+  HttpStatus,
   Injectable,
   NotFoundException,
   UnauthorizedException,
@@ -11,6 +13,7 @@ import { LoginDto } from './dto/login.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
 import type { AuthenticatedUser } from './auth.types.js';
 import { JwtTokenService } from './jwt-token.service.js';
+import { LoginThrottle } from './login-throttle.js';
 import { PasswordHasher } from './password-hasher.service.js';
 
 const DUMMY_ACCOUNT_PASSWORD = 'not-a-real-account-password';
@@ -26,6 +29,8 @@ function isUniqueConstraintError(error: unknown): boolean {
 
 @Injectable()
 export class AuthService {
+  private readonly loginThrottle = new LoginThrottle();
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly passwordHasher: PasswordHasher,
@@ -34,6 +39,15 @@ export class AuthService {
 
   async login(input: LoginDto) {
     const email = input.email.trim().toLowerCase();
+    if (this.loginThrottle.isBlocked(email)) {
+      throw new HttpException(
+        {
+          code: 'LOGIN_RATE_LIMITED',
+          message: 'Too many failed sign-in attempts. Try again later.',
+        },
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
     const user = await this.prisma.user.findUnique({
       where: { email },
       select: {
@@ -49,12 +63,14 @@ export class AuthService {
       : (await this.passwordHasher.hash(DUMMY_ACCOUNT_PASSWORD), false);
 
     if (!user || !user.isActive || !passwordMatches) {
+      this.loginThrottle.recordFailure(email);
       throw new UnauthorizedException({
         code: 'INVALID_CREDENTIALS',
         message: 'Email or password is incorrect.',
       });
     }
 
+    this.loginThrottle.reset(email);
     return {
       accessToken: await this.jwtTokenService.issue(user.id),
       tokenType: 'Bearer',

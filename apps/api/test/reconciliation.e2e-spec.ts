@@ -17,6 +17,10 @@ describe('Reconciliation endpoints (e2e)', () => {
     run: vi
       .fn()
       .mockResolvedValue({ id: 'reconciliation-1', outcome: 'MATCHED' }),
+    listInvoices: vi.fn().mockResolvedValue({
+      data: [],
+      pagination: { page: 1, pageSize: 20, totalItems: 0, totalPages: 0 },
+    }),
     list: vi.fn().mockResolvedValue({
       data: [],
       pagination: { page: 1, pageSize: 20, totalItems: 0, totalPages: 0 },
@@ -80,6 +84,10 @@ describe('Reconciliation endpoints (e2e)', () => {
       .set('Authorization', `Bearer ${token}`)
       .expect(200);
     await request(app.getHttpServer())
+      .get('/api/reconciliations/invoices?page=1&pageSize=10')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+    await request(app.getHttpServer())
       .get('/api/reconciliations/invoice/invoice-1')
       .set('Authorization', `Bearer ${token}`)
       .expect(200);
@@ -88,9 +96,15 @@ describe('Reconciliation endpoints (e2e)', () => {
       .set('Authorization', `Bearer ${token}`)
       .expect(200);
 
-    expect(service.run).toHaveBeenCalledWith('invoice-1');
+    expect(service.run).toHaveBeenCalledWith('invoice-1', {
+      actorId: 'admin-test',
+      requestId: null,
+    });
     expect(service.list).toHaveBeenCalledWith(
       expect.objectContaining({ page: 2, pageSize: 10 }),
+    );
+    expect(service.listInvoices).toHaveBeenCalledWith(
+      expect.objectContaining({ page: 1, pageSize: 10 }),
     );
   });
 

@@ -1,0 +1,73 @@
+{
+  "contractVersion": "1.1",
+  "errorRows": 0,
+  "files": [
+    {
+      "alreadyProcessed": false,
+      "kind": "goods_receipts",
+      "name": "goods_receipts_demo.csv",
+      "sha256": "12bac02fd1b92666954a281253ebff6f29e2eff86c8a71d91fc6faa6f45be55f",
+      "sizeBytes": 383
+    },
+    {
+      "alreadyProcessed": false,
+      "kind": "invoices",
+      "name": "invoices_demo.csv",
+      "sha256": "1e5930de396d08f38d33bb983f1bab23aed4c5a8b8310ebd39ef0e3dde4f9361",
+      "sizeBytes": 721
+    },
+    {
+      "alreadyProcessed": false,
+      "kind": "purchase_orders",
+      "name": "purchase_orders_demo.csv",
+      "sha256": "daed3e526ce90eab98aa56567eddda8ce1c5818ff2fe0f6d378153eb0903add1",
+      "sizeBytes": 272
+    }
+  ],
+  "finishedAt": "2026-11-28T15:39:21.865730Z",
+  "inputFingerprint": "a253af1184659aec7d27cd0d282413e571a43deaaa131de13d7e71ebc26cd4a6",
+  "outputCounts": {
+    "goods_receipt_items": 1,
+    "goods_receipts": 1,
+    "invoice_items": 2,
+    "invoices": 2,
+    "purchase_order_items": 1,
+    "purchase_orders": 1,
+    "vendors": 1
+  },
+  "runId": "etl-a253af1184659aec7d27cd0d",
+  "startedAt": "2026-11-28T15:39:21.796210Z",
+  "statistics": {
+    "byEntity": {
+      "goods_receipts": {
+        "accepted": 1,
+        "duplicates": 0,
+        "files": 1,
+        "recordsRead": 1,
+        "rejected": 0
+      },
+      "invoices": {
+        "accepted": 2,
+        "duplicates": 0,
+        "files": 1,
+        "recordsRead": 2,
+        "rejected": 0
+      },
+      "purchase_orders": {
+        "accepted": 1,
+        "duplicates": 0,
+        "files": 1,
+        "recordsRead": 1,
+        "rejected": 0
+      }
+    },
+    "overall": {
+      "accepted": 4,
+      "duplicates": 0,
+      "files": 3,
+      "recordsRead": 4,
+      "rejected": 0
+    }
+  },
+  "status": "SUCCEEDED"
+}

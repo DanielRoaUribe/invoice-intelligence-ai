@@ -1,5 +1,11 @@
-import { Controller, Get } from '@nestjs/common';
-import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, Res } from '@nestjs/common';
+import type { Response } from 'express';
+import {
+  ApiOkResponse,
+  ApiOperation,
+  ApiServiceUnavailableResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import type { HealthResponse } from '@invoice-intelligence/shared';
 import { HealthService } from './health.service.js';
 
@@ -28,7 +34,17 @@ export class HealthController {
       },
     },
   })
-  getHealth(): Promise<HealthResponse> {
-    return this.healthService.getStatus();
+  @ApiServiceUnavailableResponse({
+    description: 'The API is running but the database is unavailable.',
+  })
+  async getHealth(
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<HealthResponse> {
+    const health = await this.healthService.getStatus();
+    // Load balancers and platform health checks only look at the status code.
+    if (health.status !== 'ok') {
+      response.status(503);
+    }
+    return health;
   }
 }

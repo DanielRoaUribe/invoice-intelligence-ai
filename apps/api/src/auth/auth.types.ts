@@ -9,6 +9,8 @@ export interface AuthenticatedUser {
 export interface RequestWithAuthUser {
   headers: {
     authorization?: string;
+    'x-request-id'?: string | string[];
+    'if-match'?: string | string[];
   };
   user?: AuthenticatedUser;
 }
